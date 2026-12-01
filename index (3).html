@@ -1,0 +1,795 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F4C5C"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Comanda do Chá</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Instrument+Sans:wght@400..700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: app de celular, coluna única. Herói com o nome do chá, lista no meio, abas fixas embaixo.
+   Tema único: fundo do mar com o pai cavalo-marinho grávido. Um mundo só, sem tema claro/escuro. */
+:root {
+  --bg: #0F4C5C; --surface: #14596A; --ink: #F4EADB; --muted: #A9C9C6; --line: rgba(244,234,219,.2);
+  --accent: #FF7A59; --accent-ink: #2A0F08; --accent2: #8FD1C4; --ok: #8FD1C4; --warn: #FFC46B;
+  --display: "Fraunces", Georgia, serif; --body: "Instrument Sans", system-ui, sans-serif; --mono: "Space Mono", ui-monospace, monospace;
+  --radius: 22px; --border: 1px solid var(--line); --shadow: none; --title-case: none; --title-style: italic; --title-weight: 600;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--body); font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 640px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Herói */
+.hero { position: relative; overflow: hidden; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 28px); padding-bottom: 26px; border-bottom: var(--border); }
+.hero .wrap { position: relative; display: grid; gap: 12px; }
+.tagline { margin: 10px 0 0; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--accent2); }
+h1 { margin: 0; font-family: var(--display); font-style: var(--title-style); font-weight: var(--title-weight); text-transform: var(--title-case); font-size: clamp(36px, 11vw, 60px); line-height: .98; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.whoami { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.whoami b { color: var(--ink); }
+.link { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); font-size: 14px; }
+
+/* Mar: luz entrando pela superfície, bolhas, algas, ondas e o pai cavalo-marinho grávido */
+.sea { display: none; }
+:root[data-dir="mar"] body { background: linear-gradient(180deg, #0F4C5C 0, #0F4C5C 380px, #0A3440 1200px, #082C37 100%); }
+:root[data-dir="mar"] .hero {
+  border-bottom: 0; padding-bottom: 64px; min-height: calc(env(safe-area-inset-top, 0px) + clamp(270px, 60vw, 340px));
+  background:
+    repeating-linear-gradient(105deg, transparent 0 38px, rgba(255,255,240,.06) 38px 70px, transparent 70px 120px),
+    radial-gradient(120% 60% at 30% -10%, rgba(214,255,240,.35), transparent 60%),
+    linear-gradient(180deg, #2E9A9C 0%, #1C7480 45%, #0F4C5C 100%);
+}
+:root[data-dir="mar"] .sea { display: block; position: absolute; inset: 0; pointer-events: none; }
+:root[data-dir="mar"] .hero .wrap { z-index: 1; }
+:root[data-dir="mar"] h1, :root[data-dir="mar"] .tagline, :root[data-dir="mar"] .whoami { max-width: 64%; }
+:root[data-dir="mar"] .tagline { color: #E6FFF6; text-shadow: 0 1px 8px rgba(8,44,55,.4); }
+.seahorse { position: absolute; right: max(8px, calc(50% - 320px)); top: calc(env(safe-area-inset-top, 0px) + 14px); width: clamp(118px, 33vw, 168px); filter: drop-shadow(0 8px 16px rgba(8,44,55,.35)); }
+.kelp { position: absolute; bottom: 30px; width: 26px; height: 110px; transform-origin: bottom center; }
+.kelp.k1 { right: max(130px, calc(50% - 190px)); height: 90px; }
+.kelp.k2 { right: max(150px, calc(50% - 170px)); height: 60px; }
+.bubble { position: absolute; bottom: 40px; border-radius: 50%; border: 1.5px solid rgba(230,255,246,.55); background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.55) 0 18%, rgba(255,255,255,.05) 40%, transparent 70%); }
+.waves { position: absolute; left: 0; right: 0; bottom: -1px; height: 46px; overflow: hidden; }
+.waves svg { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; }
+.waves .w1 { fill: rgba(143,209,196,.28); }
+.waves .w2 { fill: #0F4C5C; }
+@media (prefers-reduced-motion: no-preference) {
+  .seahorse { animation: bob 5s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
+  .kelp { animation: sway 6s ease-in-out infinite; }
+  .kelp.k2 { animation-duration: 4.5s; animation-delay: -1s; }
+  @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .bubble { animation: rise var(--t, 7s) linear infinite; animation-delay: var(--d, 0s); opacity: 0; }
+  @keyframes rise { 0% { transform: translate(0,0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(6px,-90px); } 90% { opacity: .9; } 100% { transform: translate(-4px,-190px); opacity: 0; } }
+  .waves .w1 { animation: drift 14s linear infinite; }
+  .waves .w2 { animation: drift 9s linear infinite reverse; }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+}
+:root[data-dir="mar"] .plus { background: radial-gradient(circle at 34% 30%, #FFD3C4 0 14%, var(--accent) 46%, #E85C3B 100%); box-shadow: inset 0 -2px 4px rgba(42,15,8,.25), 0 2px 8px rgba(255,122,89,.35); }
+:root[data-dir="mar"] .items, :root[data-dir="mar"] .card, :root[data-dir="mar"] .stat { background: rgba(20,89,106,.7); backdrop-filter: blur(4px); }
+:root[data-dir="mar"] .tabs { background: #0A3440; }
+:root[data-dir="mar"] .tabs::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; background: radial-gradient(12px 10px at 12px 10px, #0A3440 98%, transparent 100%) 0 0 / 24px 10px repeat-x; }
+:root[data-dir="mar"] .bigcard { background: radial-gradient(140% 120% at 100% 0%, #FFB199, var(--accent) 55%, #F0643F); }
+
+/* Avisos */
+.notice { margin: 14px auto 0; font-size: 14px; padding: 10px 14px; border: var(--border); border-radius: calc(var(--radius) / 2); background: var(--surface); }
+.notice strong { color: var(--accent); }
+
+/* Conteúdo */
+main { padding-block: 20px 110px; display: grid; gap: 20px; }
+.view { display: grid; gap: 18px; }
+h2 { margin: 0; font-family: var(--display); font-style: var(--title-style); font-weight: var(--title-weight); text-transform: var(--title-case); font-size: 26px; line-height: 1.1; text-wrap: balance; }
+h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+.card { background: var(--surface); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.muted { color: var(--muted); font-size: 14px; margin: 0; }
+.cat { display: grid; gap: 8px; }
+.items { display: grid; border: var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; border-top: var(--border); background: transparent; text-align: left; width: 100%; min-height: 56px; }
+.item:first-child { border-top: 0; }
+.item:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.item .nm { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.item .pr { color: var(--muted); }
+.plus { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 20px; line-height: 1; }
+
+.btn { border: var(--border); background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 12px 18px; font-weight: 700; min-height: 46px; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.small { padding: 6px 12px; min-height: 34px; font-size: 14px; }
+.btn.danger { background: transparent; color: var(--warn); border-color: currentColor; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row.end { justify-content: flex-end; }
+.spacer { flex: 1; }
+
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+input[type="text"], input[type="number"], input[type="search"], select, textarea { width: 100%; min-width: 0; padding: 11px 12px; border: var(--border); border-radius: calc(var(--radius) / 2); background: var(--bg); font-size: 16px; }
+textarea { min-height: 140px; font-family: var(--mono); font-size: 14px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid2 > * { min-width: 0; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+.check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--accent); flex: none; }
+
+/* Conta */
+.lines { display: grid; }
+.line { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: var(--border); }
+.line:first-child { border-top: 0; }
+.line .d { flex: 1; min-width: 0; }
+.line .d b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.line .d small { color: var(--muted); font-size: 13px; }
+.total { display: grid; gap: 6px; }
+.total .r { display: flex; justify-content: space-between; gap: 12px; }
+.total .big { font-family: var(--display); font-style: var(--title-style); font-weight: var(--title-weight); font-size: 40px; line-height: 1; }
+.bigcard { background: var(--accent); color: var(--accent-ink); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; display: grid; gap: 8px; }
+.bigcard .r { opacity: .92; }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--ok); }
+.pill.hon { color: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.stat { border: var(--border); border-radius: calc(var(--radius) / 1.5); padding: 12px; background: var(--surface); display: grid; gap: 2px; }
+.stat small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.stat b { font-size: 20px; }
+details.guest { border-top: var(--border); }
+details.guest:first-of-type { border-top: 0; }
+details.guest summary { list-style: none; display: flex; gap: 10px; align-items: center; padding: 12px 0; cursor: pointer; }
+details.guest summary::-webkit-details-marker { display: none; }
+details.guest summary .nm { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+details.guest .inner { padding: 0 0 14px; display: grid; gap: 10px; }
+
+/* Abas */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+.tabs button { background: transparent; border: 0; padding: 12px 4px 14px; font-size: 13px; font-weight: 600; color: var(--muted); display: grid; gap: 2px; justify-items: center; }
+.tabs button .ic { font-size: 18px; line-height: 1; font-family: var(--mono); }
+.tabs button[aria-current="page"] { color: var(--ink); box-shadow: inset 0 3px 0 var(--accent); }
+
+/* Folha de pedido e entrada */
+.overlay { position: fixed; inset: 0; z-index: 40; background: rgba(10,12,16,.55); display: grid; align-items: end; justify-items: center; padding-top: env(safe-area-inset-top, 0px); }
+.sheet-card { width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; background: var(--bg); border: var(--border); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; padding: 20px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 16px; }
+.stepper { display: inline-flex; align-items: center; border: var(--border); border-radius: 999px; overflow: hidden; }
+.stepper button { width: 44px; height: 44px; border: 0; background: transparent; font-size: 22px; font-weight: 700; }
+.stepper output { min-width: 34px; text-align: center; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; max-height: 220px; overflow-y: auto; padding: 2px; }
+.chip { border: var(--border); background: transparent; border-radius: 999px; padding: 7px 12px; font-size: 14px; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--accent2); color: #0B0B12; border-color: var(--accent2); }
+.empty { text-align: center; padding: 28px 16px; border: 2px dashed var(--line); border-radius: var(--radius); display: grid; gap: 10px; justify-items: center; }
+.picklist { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-card { animation: up .22s ease-out; }
+  @keyframes up { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
+}
+@media (min-width: 560px) { .stats { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+</style>
+
+<header class="hero">
+  <div class="sea" aria-hidden="true">
+    <span class="bubble" style="right:22%;width:10px;height:10px;--t:7s;--d:0s"></span>
+    <span class="bubble" style="right:30%;width:6px;height:6px;--t:5.5s;--d:-2s"></span>
+    <span class="bubble" style="right:12%;width:14px;height:14px;--t:9s;--d:-4s"></span>
+    <span class="bubble" style="left:8%;width:8px;height:8px;--t:8s;--d:-1s"></span>
+    <span class="bubble" style="left:46%;width:5px;height:5px;--t:6s;--d:-3s"></span>
+    <svg class="kelp k1" viewBox="0 0 26 110" preserveAspectRatio="none"><path d="M13 110 C2 90 24 74 12 56 C2 40 22 26 13 0" fill="none" stroke="#5FB89E" stroke-width="6" stroke-linecap="round"/></svg>
+    <svg class="kelp k2" viewBox="0 0 26 110" preserveAspectRatio="none"><path d="M13 110 C24 88 4 70 14 50 C22 34 6 20 13 0" fill="none" stroke="#3E9C86" stroke-width="7" stroke-linecap="round"/></svg>
+    <svg class="seahorse" viewBox="30 10 240 410">
+  <defs>
+    <linearGradient id="sbody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#EE5F24"/></linearGradient>
+    <linearGradient id="sbelly" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE27A"/><stop offset=".55" stop-color="#FFC266"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></linearGradient>
+    <mask id="smask">
+      <g fill="#fff" stroke="#fff" stroke-linecap="round" fill-rule="nonzero">
+        <path d="M150 95 C205 120 205 175 178 205" fill="none" stroke-width="48"/>
+        <ellipse cx="152" cy="238" rx="52" ry="66" transform="rotate(-12 152 238)"/>
+        <path d="M172 262 C202 300 198 350 160 372" fill="none" stroke-width="40"/>
+        <path d="M160 372 C124 398 66 388 66 346" fill="none" stroke-width="26"/>
+        <path d="M66 346 C66 316 104 310 110 332 C113 344 104 352 96 348" fill="none" stroke-width="14"/>
+      </g>
+    </mask>
+  </defs>
+  <!-- crista nas costas -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M168 58 C222 95 222 170 205 212 C228 270 226 340 186 372" stroke="#B8E04A" stroke-width="34"/>
+    <path d="M168 58 C222 95 222 170 205 212 C228 270 226 340 186 372" stroke="#D9F25C" stroke-width="44" stroke-dasharray="0 22"/>
+    <path d="M168 58 C222 95 222 170 205 212 C228 270 226 340 186 372" stroke="#E8702E" stroke-width="4" stroke-dasharray="0 22" transform="translate(9 0)"/>
+  </g>
+  <!-- corpo -->
+  <g mask="url(#smask)">
+    <rect x="0" y="0" width="300" height="420" fill="url(#sbody)"/>
+    <ellipse cx="132" cy="238" rx="56" ry="70" transform="rotate(-12 132 238)" fill="url(#sbelly)"/>
+    <ellipse cx="122" cy="222" rx="12" ry="30" transform="rotate(-12 116 222)" fill="#FFF6D6" opacity=".7"/>
+    <g fill="none" stroke="#B8360C" stroke-opacity=".55" stroke-width="4" stroke-linecap="round">
+      <path d="M140 125 Q175 132 205 122"/><path d="M135 150 Q170 160 210 148"/><path d="M118 178 Q160 190 212 176"/>
+      <path d="M95 205 Q150 222 214 205"/><path d="M88 235 Q150 252 212 234"/><path d="M90 265 Q150 282 208 262"/><path d="M104 293 Q150 306 205 290"/>
+      <path d="M160 318 Q185 322 210 310"/><path d="M158 342 Q182 346 205 334"/><path d="M150 360 Q165 378 180 366"/><path d="M122 374 Q124 392 138 396"/><path d="M84 366 Q76 380 92 392"/><path d="M60 338 Q72 344 80 334"/>
+    </g>
+  </g>
+  <!-- nadadeira peitoral -->
+  <g transform="translate(184 262) rotate(-8)">
+    <path d="M0 0 C30 -30 62 -22 70 -6 C64 14 40 30 0 8 Z" fill="#D9F25C"/>
+    <g stroke="#7DC64A" stroke-width="2.5" stroke-linecap="round"><path d="M2 4 L60 -18"/><path d="M2 4 L68 -4"/><path d="M2 4 L60 12"/><path d="M2 4 L44 24"/></g>
+    <circle cx="2" cy="4" r="8" fill="#FFC08A"/>
+  </g>
+  <!-- focinho -->
+  <path d="M128 108 L70 124" stroke="#F77B34" stroke-width="28" stroke-linecap="round"/>
+  <ellipse cx="62" cy="126" rx="13" ry="17" fill="#FFA45E"/>
+  <ellipse cx="60" cy="126" rx="6" ry="9" fill="#7A2A10"/>
+  <!-- cabeça -->
+  <ellipse cx="152" cy="86" rx="48" ry="44" fill="#FF8A3D"/>
+  <path d="M138 46 L146 22 L156 40 L168 20 L172 46 Z" fill="#D9F25C"/>
+  <circle cx="178" cy="98" r="6" fill="#B8E04A"/><circle cx="190" cy="86" r="4" fill="#B8E04A"/><circle cx="186" cy="110" r="3.5" fill="#B8E04A"/>
+  <circle cx="148" cy="80" r="17" fill="#fff"/>
+  <circle cx="145" cy="82" r="10" fill="#0E2B3A"/>
+  <circle cx="141" cy="77" r="4" fill="#fff"/>
+  <path d="M132 58 Q146 52 160 58" fill="none" stroke="#8A3412" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="126" cy="104" rx="9" ry="5" fill="#FF5E7E" opacity=".85"/>
+  <path d="M106 128 Q112 134 120 130" fill="none" stroke="#8A3412" stroke-width="3" stroke-linecap="round"/>
+</svg>
+    <div class="waves">
+      <svg viewBox="0 0 1200 46" preserveAspectRatio="none"><path class="w1" d="M0 20 Q75 4 150 20 T300 20 T450 20 T600 20 T750 20 T900 20 T1050 20 T1200 20 V46 H0 Z"/></svg>
+      <svg viewBox="0 0 1200 46" preserveAspectRatio="none"><path class="w2" d="M0 30 Q50 18 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 T900 30 T1000 30 T1100 30 T1200 30 V46 H0 Z"/></svg>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="tagline" id="tagline"></p>
+    <h1 id="evName">Chá de bebê</h1>
+    <div class="whoami" id="whoami"></div>
+  </div>
+</header>
+
+<div class="wrap"><div class="notice" id="notice" hidden></div></div>
+
+<main class="wrap">
+  <section class="view" id="v-pedir" aria-labelledby="h-pedir">
+    <h2 id="h-pedir">O que você pediu?</h2>
+    <p class="muted">Toque no item para registrar. Dá para dividir com quem quiser.</p>
+    <div id="menuList"></div>
+    <button type="button" class="btn ghost" id="customBtn">Item fora do cardápio</button>
+  </section>
+
+  <section class="view" id="v-conta" aria-labelledby="h-conta" hidden>
+    <h2 id="h-conta">Minha conta</h2>
+    <div id="myBill"></div>
+  </section>
+
+  <section class="view" id="v-mesa" aria-labelledby="h-mesa" hidden>
+    <h2 id="h-mesa">A mesa toda</h2>
+    <div id="tableSum"></div>
+  </section>
+
+  <section class="view" id="v-cardapio" aria-labelledby="h-cardapio" hidden>
+    <h2 id="h-cardapio">Cardápio e ajustes</h2>
+    <div id="menuAdmin"></div>
+
+    <form class="card" id="fItem">
+      <h3 id="fItemTitle">Adicionar item</h3>
+      <label for="iName">Nome<input type="text" id="iName" required autocomplete="off" placeholder="Ex.: Pastel de queijo"></label>
+      <div class="grid2">
+        <label for="iCat">Categoria<input type="text" id="iCat" list="catList" autocomplete="off" placeholder="Petiscos"></label>
+        <label for="iPrice">Preço (R$)<input type="text" id="iPrice" inputmode="decimal" required autocomplete="off" placeholder="29,90"></label>
+      </div>
+      <datalist id="catList"></datalist>
+      <div class="row end">
+        <button type="button" class="btn ghost small" id="iCancel" hidden>Cancelar edição</button>
+        <button type="submit" class="btn small" id="iSave">Adicionar</button>
+      </div>
+    </form>
+
+    <form class="card" id="fImport">
+      <h3>Colar cardápio</h3>
+      <p class="muted">Uma linha por item, com o preço no fim. Uma linha sem preço vira categoria.</p>
+      <label for="impText" class="sr">Texto do cardápio<textarea id="impText" placeholder="Bebidas&#10;Suco de laranja 12,00&#10;Água com gás - 7,50&#10;Pratos&#10;Risoto de cogumelos R$ 68,90"></textarea></label>
+      <div class="row end"><span class="muted" id="impMsg"></span><button type="submit" class="btn small">Adicionar ao cardápio</button></div>
+    </form>
+
+    <form class="card" id="fCfg">
+      <h3>Ajustes do chá</h3>
+      <label for="cName">Nome do evento<input type="text" id="cName" autocomplete="off" placeholder="Chá do bebê de Fulano e Ciclano"></label>
+      <label for="cRate">Serviço (%)<input type="number" id="cRate" min="0" max="30" step="0.5"></label>
+      <label class="check" for="cHon"><input type="checkbox" id="cHon"> <span>Os convidados racham o consumo dos homenageados (marque quem são na aba Mesa)</span></label>
+      <div class="row end"><span class="muted" id="cfgMsg"></span><button type="submit" class="btn small">Salvar ajustes</button></div>
+    </form>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Seções">
+  <div class="in">
+    <button type="button" data-tab="pedir"><span class="ic">+</span>Pedir</button>
+    <button type="button" data-tab="conta"><span class="ic">R$</span>Minha conta</button>
+    <button type="button" data-tab="mesa"><span class="ic">∑</span>Mesa</button>
+    <button type="button" data-tab="cardapio"><span class="ic">≡</span>Cardápio</button>
+  </div>
+</nav>
+
+<div class="overlay" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <div id="sHead"></div>
+    <div id="sCustom" class="grid2" hidden>
+      <label for="sName">Item<input type="text" id="sName" autocomplete="off" placeholder="Ex.: Bolo da casa"></label>
+      <label for="sPrice">Preço (R$)<input type="text" id="sPrice" inputmode="decimal" autocomplete="off" placeholder="18,00"></label>
+    </div>
+    <div class="row">
+      <span style="font-weight:600">Quantidade</span><span class="spacer"></span>
+      <div class="stepper"><button type="button" id="qMinus" aria-label="Menos">−</button><output id="qVal">1</output><button type="button" id="qPlus" aria-label="Mais">+</button></div>
+    </div>
+    <div style="display:grid;gap:8px">
+      <div class="row"><span style="font-weight:600">Dividir com</span><span class="spacer"></span><button type="button" class="link" id="sAll">Toda a mesa</button><button type="button" class="link" id="sOnlyMe">Só eu</button></div>
+      <input type="search" id="sFilter" placeholder="Buscar nome" autocomplete="off" aria-label="Buscar nome">
+      <div class="chips" id="sChips"></div>
+    </div>
+    <p class="muted" id="sSum"></p>
+    <div class="row end">
+      <button type="button" class="btn ghost" id="sCancel">Cancelar</button>
+      <button type="button" class="btn" id="sOk">Registrar pedido</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="onboard" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="oTitle">
+    <h2 id="oTitle">Quem é você na mesa?</h2>
+    <form id="fJoin" class="row">
+      <input type="text" id="jName" required autocomplete="given-name" placeholder="Seu nome ou apelido" aria-label="Seu nome" style="flex:1 1 200px">
+      <button type="submit" class="btn">Entrar</button>
+    </form>
+    <div id="pickWrap" style="display:grid;gap:8px" hidden>
+      <p class="muted">Já entrou em outro celular? Toque no seu nome.</p>
+      <div class="picklist" id="pickList"></div>
+    </div>
+    <button type="button" class="link" id="jLater" style="justify-self:start">Só olhar por enquanto</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var ls = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); };
+  var money = function (c) { return "R$ " + (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  function parsePrice(s) {
+    s = String(s || "").replace(/R\$\s*/i, "").trim();
+    if (!s) return NaN;
+    if (s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", ".");
+    var n = Number(s);
+    return isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
+  }
+
+  var TAGLINES = {
+    mar: "No mar, quem carrega o filhote é o pai. Aqui também."
+  };
+
+  /* ---------- Estado ---------- */
+  var S = { menu: [], guests: [], orders: [], config: {}, loaded: { menu: false, guests: false, orders: false, config: false } };
+  var me = ls.get("comanda.me");
+  var browsing = false;
+  var tab = (location.hash || "").replace("#", "") || "pedir";
+  if (["pedir", "conta", "mesa", "cardapio"].indexOf(tab) < 0) tab = "pedir";
+  var store = null;
+
+  /* ---------- Armazenamento: banco compartilhado do Claude, ou modo demonstração local ---------- */
+  function dbStore(db) {
+    return {
+      shared: true,
+      watch: function (coll, cb, err) {
+        return db.collection(coll).onSnapshot(function (snap) {
+          cb(snap.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; }), snap.metadata);
+        }, err);
+      },
+      put: function (coll, id, data) { var o = Object.assign({}, data); delete o.id; return db.collection(coll).doc(id).set(o); },
+      del: function (coll, id) { return db.collection(coll).doc(id).delete(); }
+    };
+  }
+  function localStore() {
+    var key = "comanda.demo";
+    var data; try { data = JSON.parse(ls.get(key) || "null"); } catch (e) { data = null; }
+    if (!data) data = { menu: {}, guests: {}, orders: {}, config: {} };
+    var subs = {};
+    function emit(coll) {
+      var list = Object.keys(data[coll] || {}).map(function (id) { var o = Object.assign({}, data[coll][id]); o.id = id; return o; });
+      (subs[coll] || []).forEach(function (cb) { cb(list, { fromCache: false }); });
+    }
+    function save() { ls.set(key, JSON.stringify(data)); }
+    return {
+      shared: false,
+      seedIfEmpty: function (items) {
+        if (Object.keys(data.menu).length) return;
+        items.forEach(function (it, i) { data.menu["ex" + i] = { name: it[1], cat: it[0], priceCents: it[2], pos: i }; });
+        save();
+      },
+      watch: function (coll, cb) { (subs[coll] = subs[coll] || []).push(cb); setTimeout(function () { emit(coll); }, 0); return function () {}; },
+      put: function (coll, id, d) { data[coll] = data[coll] || {}; var o = Object.assign({}, d); delete o.id; data[coll][id] = o; save(); emit(coll); return Promise.resolve(); },
+      del: function (coll, id) { if (data[coll]) delete data[coll][id]; save(); emit(coll); return Promise.resolve(); }
+    };
+  }
+
+  function notice(html) { var n = $("notice"); if (html) { n.innerHTML = html; n.hidden = false; } else { n.hidden = true; } }
+  function failWrite(e) {
+    var code = e && e.code;
+    if (code === "invalid_argument") notice("<strong>Sem permissão para salvar.</strong> Peça para quem organizou te dar acesso de colaborador.");
+    else if (code === "quota_exceeded") notice("<strong>O espaço do app encheu.</strong> Apague pedidos antigos para continuar.");
+    else notice("<strong>Não consegui salvar.</strong> Confira a internet e tente de novo.");
+  }
+  function write(p) { return p.catch(function (e) { if (e && e.code === "unavailable") return new Promise(function (r) { setTimeout(r, 600 + Math.random() * 600); }); failWrite(e); throw e; }); }
+
+  /* ---------- Cálculo da conta ---------- */
+  function guestById(id) { for (var i = 0; i < S.guests.length; i++) if (S.guests[i].id === id) return S.guests[i]; return null; }
+  function rate() { var r = Number(S.config.rate); return isFinite(r) && r >= 0 ? r : 10; }
+  function splitCents(total, ids) {
+    var n = ids.length, base = Math.floor(total / n), rem = total - base * n, out = {};
+    ids.slice().sort().forEach(function (id, i) { out[id] = base + (i < rem ? 1 : 0); });
+    return out;
+  }
+  function computeBill() {
+    var per = {}, unassigned = [];
+    S.guests.forEach(function (g) { per[g.id] = { lines: [], sub: 0 }; });
+    S.orders.slice().sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).forEach(function (o) {
+      var total = (o.priceCents || 0) * (o.qty || 1);
+      var ids = (o.shares || []).filter(function (id) { return per[id]; });
+      if (!ids.length) { unassigned.push(o); return; }
+      var parts = splitCents(total, ids);
+      ids.forEach(function (id) { per[id].lines.push({ order: o, cents: parts[id], n: ids.length, total: total }); per[id].sub += parts[id]; });
+    });
+    var honorees = S.guests.filter(function (g) { return g.honoree; });
+    var payers = S.guests.filter(function (g) { return !g.honoree; }).map(function (g) { return g.id; });
+    if (S.config.honoreesShared && honorees.length && payers.length) {
+      var honTotal = honorees.reduce(function (s, g) { return s + per[g.id].sub; }, 0);
+      if (honTotal > 0) {
+        var parts = splitCents(honTotal, payers);
+        payers.forEach(function (id) { per[id].lines.push({ honor: true, cents: parts[id], n: payers.length, total: honTotal }); per[id].sub += parts[id]; });
+        honorees.forEach(function (g) { per[g.id].covered = per[g.id].sub; per[g.id].sub = 0; });
+      }
+    }
+    var r = rate(), T = { sub: 0, svc: 0, total: 0, paid: 0, paidCount: 0 };
+    S.guests.forEach(function (g) {
+      var p = per[g.id]; p.svc = Math.round(p.sub * r / 100); p.total = p.sub + p.svc;
+      T.sub += p.sub; T.svc += p.svc; T.total += p.total;
+      if (g.paid) { T.paid += p.total; T.paidCount++; }
+    });
+    var un = unassigned.reduce(function (s, o) { return s + (o.priceCents || 0) * (o.qty || 1); }, 0);
+    return { per: per, T: T, unassigned: unassigned, unassignedCents: un };
+  }
+  function lineLabel(l) {
+    if (l.honor) return { t: "Parte dos homenageados", s: "1/" + l.n + " de " + money(l.total) };
+    var o = l.order, q = o.qty > 1 ? o.qty + "× " : "";
+    var s = l.n > 1 ? "1/" + l.n + " de " + money(l.total) + " · com " + others(o.shares, l.n) : (o.qty > 1 ? o.qty + " × " + money(o.priceCents) : "");
+    return { t: q + o.name, s: s };
+  }
+  function others(ids, n) {
+    var names = (ids || []).filter(function (id) { return id !== me; }).map(function (id) { var g = guestById(id); return g ? g.name : null; }).filter(Boolean);
+    if (names.length > 3) return names.slice(0, 3).join(", ") + " e mais " + (names.length - 3);
+    return names.join(", ") || (n + " pessoas");
+  }
+
+  /* ---------- Render ---------- */
+  function applyDir() {
+    var d = "mar";
+    document.documentElement.setAttribute("data-dir", d);
+    $("tagline").textContent = TAGLINES[d];
+  }
+  function renderHeader() {
+    var name = S.config.eventName || "Chá de bebê";
+    $("evName").textContent = name;
+    document.title = "Comanda do Chá";
+    var g = guestById(me), w = $("whoami");
+    if (g) w.innerHTML = "Você é <b>" + esc(g.name) + "</b> · <button type=\"button\" class=\"link\" id=\"swapMe\">trocar</button>";
+    else w.innerHTML = "<button type=\"button\" class=\"btn small\" id=\"swapMe\">Entrar na comanda</button>";
+    $("swapMe").onclick = function () { browsing = false; openOnboard(true); };
+  }
+  function cats() {
+    var order = [], by = {};
+    S.menu.slice().sort(function (a, b) { return (a.pos || 0) - (b.pos || 0) || String(a.name).localeCompare(b.name); }).forEach(function (m) {
+      var c = m.cat || "Outros"; if (!by[c]) { by[c] = []; order.push(c); } by[c].push(m);
+    });
+    return order.map(function (c) { return { name: c, items: by[c] }; });
+  }
+  function renderMenu() {
+    var el = $("menuList");
+    if (!S.loaded.menu) { el.innerHTML = "<p class=\"muted\">Carregando cardápio…</p>"; return; }
+    if (!S.menu.length) {
+      el.innerHTML = "<div class=\"empty\"><b>O cardápio ainda está vazio.</b><p class=\"muted\">Quem organiza adiciona os itens na aba Cardápio. Enquanto isso, dá para lançar um item fora do cardápio.</p></div>";
+      return;
+    }
+    el.innerHTML = cats().map(function (c) {
+      return "<div class=\"cat\"><h3>" + esc(c.name) + "</h3><div class=\"items\">" + c.items.map(function (m) {
+        return "<button type=\"button\" class=\"item\" data-item=\"" + esc(m.id) + "\"><span class=\"nm\">" + esc(m.name) + "</span><span class=\"pr num\">" + money(m.priceCents || 0) + "</span><span class=\"plus\" aria-hidden=\"true\">+</span></button>";
+      }).join("") + "</div></div>";
+    }).join("");
+  }
+  function billCard(gid, B, mine) {
+    var p = B.per[gid], g = guestById(gid);
+    if (!p) return "";
+    var lines = p.lines.map(function (l) {
+      var lb = lineLabel(l);
+      var rm = (!l.honor && mine) ? "<button type=\"button\" class=\"btn danger small\" data-del=\"" + esc(l.order.id) + "\">Remover</button>" : "";
+      return "<div class=\"line\"><div class=\"d\"><b>" + esc(lb.t) + "</b>" + (lb.s ? "<small>" + esc(lb.s) + "</small>" : "") + "</div><span class=\"num\">" + money(l.cents) + "</span>" + rm + "</div>";
+    }).join("");
+    if (!lines) lines = "<p class=\"muted\">Nenhum pedido ainda.</p>";
+    var cov = p.covered ? "<p class=\"muted\">" + esc(g && g.name) + " é homenageado: " + money(p.covered) + " em pedidos ficam por conta da mesa.</p>" : "";
+    return "<div class=\"lines\">" + lines + "</div>" + cov;
+  }
+  function renderMine() {
+    var el = $("myBill"), g = guestById(me);
+    if (!g) { el.innerHTML = "<div class=\"empty\"><b>Entre na comanda para ver sua conta.</b><button type=\"button\" class=\"btn\" data-join>Entrar</button></div>"; return; }
+    var B = computeBill(), p = B.per[me];
+    el.innerHTML =
+      "<div class=\"bigcard\"><h3 style=\"color:inherit;opacity:.8\">Você paga</h3><div class=\"total\">" +
+      "<div class=\"big num\">" + money(p.total) + "</div>" +
+      "<div class=\"r\"><span>Consumo</span><span class=\"num\">" + money(p.sub) + "</span></div>" +
+      "<div class=\"r\"><span>Serviço (" + rate().toLocaleString("pt-BR") + "%)</span><span class=\"num\">" + money(p.svc) + "</span></div></div></div>" +
+      "<div class=\"card\"><h3>Seus itens</h3>" + billCard(me, B, true) + "</div>" +
+      "<div class=\"row\"><label class=\"check\" for=\"paidMe\"><input type=\"checkbox\" id=\"paidMe\"" + (g.paid ? " checked" : "") + "> <span>Já paguei a minha parte</span></label></div>";
+  }
+  function renderTable() {
+    var el = $("tableSum"), B = computeBill(), T = B.T;
+    if (!S.guests.length) { el.innerHTML = "<div class=\"empty\"><b>Ninguém entrou na comanda ainda.</b><p class=\"muted\">Mande o link para a turma. Cada pessoa coloca o nome ao abrir.</p></div>"; return; }
+    var rows = S.guests.slice().sort(function (a, b) { return String(a.name).localeCompare(b.name, "pt-BR"); }).map(function (g) {
+      var p = B.per[g.id];
+      var pills = (g.honoree ? "<span class=\"pill hon\">homenageado</span>" : "") + (g.paid ? "<span class=\"pill ok\">pago</span>" : "");
+      return "<details class=\"guest\"><summary><span class=\"nm\">" + esc(g.name) + (g.id === me ? " (você)" : "") + "</span>" + pills + "<span class=\"num\"><b>" + money(p.total) + "</b></span></summary><div class=\"inner\">" +
+        billCard(g.id, B, false) +
+        "<div class=\"total\"><div class=\"r muted\"><span>Consumo " + money(p.sub) + " + serviço " + money(p.svc) + "</span></div></div>" +
+        "<div class=\"row\"><button type=\"button\" class=\"btn ghost small\" data-paid=\"" + esc(g.id) + "\">" + (g.paid ? "Desmarcar pago" : "Marcar como pago") + "</button>" +
+        "<button type=\"button\" class=\"btn ghost small\" data-hon=\"" + esc(g.id) + "\">" + (g.honoree ? "Não é homenageado" : "É homenageado") + "</button>" +
+        "<span class=\"spacer\"></span><button type=\"button\" class=\"btn danger small\" data-rmguest=\"" + esc(g.id) + "\">Tirar da mesa</button></div>" +
+        "</div></details>";
+    }).join("");
+    var warn = B.unassigned.length ? "<div class=\"notice\" style=\"margin:0\"><strong>" + B.unassigned.length + " pedido(s) sem ninguém</strong> somando " + money(B.unassignedCents) + ". Isso acontece quando alguém sai da mesa. Esses valores não entram nas contas.</div>" : "";
+    el.innerHTML =
+      "<div class=\"stats\">" +
+      "<div class=\"stat\"><small>Consumo</small><b class=\"num\">" + money(T.sub) + "</b></div>" +
+      "<div class=\"stat\"><small>Serviço</small><b class=\"num\">" + money(T.svc) + "</b></div>" +
+      "<div class=\"stat\"><small>Total da mesa</small><b class=\"num\">" + money(T.total) + "</b></div>" +
+      "<div class=\"stat\"><small>Já pagaram</small><b class=\"num\">" + T.paidCount + " de " + S.guests.length + "</b></div></div>" +
+      "<p class=\"muted\">Falta receber " + money(T.total - T.paid) + ". Toque num nome para ver os itens.</p>" + warn +
+      "<div class=\"card\" style=\"gap:0;padding-block:4px\">" + rows + "</div>";
+  }
+  var editing = null, pendingDel = null;
+  function renderAdmin() {
+    var el = $("menuAdmin");
+    $("catList").innerHTML = cats().map(function (c) { return "<option value=\"" + esc(c.name) + "\">"; }).join("");
+    if (!S.menu.length) { el.innerHTML = "<p class=\"muted\">Nenhum item ainda. Adicione abaixo ou cole o cardápio do restaurante.</p>"; return; }
+    el.innerHTML = cats().map(function (c) {
+      return "<div class=\"cat\"><h3>" + esc(c.name) + "</h3><div class=\"card\" style=\"gap:0;padding-block:4px\">" + c.items.map(function (m) {
+        var confirm = pendingDel === "m:" + m.id;
+        return "<div class=\"line\" style=\"align-items:center\"><div class=\"d\"><b>" + esc(m.name) + "</b></div><span class=\"num\">" + money(m.priceCents || 0) + "</span>" +
+          "<button type=\"button\" class=\"btn ghost small\" data-edit=\"" + esc(m.id) + "\">Editar</button>" +
+          "<button type=\"button\" class=\"btn danger small\" data-rmitem=\"" + esc(m.id) + "\">" + (confirm ? "Confirmar" : "Apagar") + "</button></div>";
+      }).join("") + "</div></div>";
+    }).join("") + "<div class=\"row end\"><button type=\"button\" class=\"btn danger small\" id=\"clearMenu\">" + (pendingDel === "menu" ? "Confirmar: apagar todo o cardápio" : "Apagar cardápio inteiro") + "</button></div>";
+  }
+  function fillCfg() {
+    var a = document.activeElement;
+    if (a !== $("cName")) $("cName").value = S.config.eventName || "";
+    if (a !== $("cRate")) $("cRate").value = rate();
+    if (a !== $("cHon")) $("cHon").checked = !!S.config.honoreesShared;
+  }
+  function renderTabs() {
+    ["pedir", "conta", "mesa", "cardapio"].forEach(function (t) { $("v-" + t).hidden = t !== tab; });
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
+      if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+  }
+  function render() {
+    applyDir(); renderHeader(); renderTabs();
+    if (tab === "pedir") renderMenu();
+    if (tab === "conta") renderMine();
+    if (tab === "mesa") renderTable();
+    if (tab === "cardapio") { renderAdmin(); fillCfg(); }
+    if (!$("sheet").hidden) renderChips();
+    if (!$("onboard").hidden) renderPick();
+    if (S.loaded.guests && !guestById(me) && !browsing && $("onboard").hidden && $("sheet").hidden) openOnboard(false);
+  }
+
+  /* ---------- Entrada ---------- */
+  function openOnboard() { $("onboard").hidden = false; renderPick(); setTimeout(function () { $("jName").focus(); }, 50); }
+  function closeOnboard() { $("onboard").hidden = true; }
+  function renderPick() {
+    var list = S.guests.slice().sort(function (a, b) { return String(a.name).localeCompare(b.name, "pt-BR"); });
+    $("pickWrap").hidden = !list.length;
+    $("pickList").innerHTML = list.map(function (g) { return "<button type=\"button\" class=\"chip\" data-pick=\"" + esc(g.id) + "\">" + esc(g.name) + "</button>"; }).join("");
+  }
+  $("fJoin").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("jName").value.trim().replace(/\s+/g, " ").slice(0, 40);
+    if (!name) return;
+    var dup = S.guests.filter(function (g) { return g.name.toLowerCase() === name.toLowerCase(); })[0];
+    if (dup) { me = dup.id; ls.set("comanda.me", me); closeOnboard(); render(); return; }
+    var id = "g" + uid();
+    me = id; ls.set("comanda.me", me);
+    write(store.put("guests", id, { name: name, createdAt: Date.now(), honoree: false, paid: false })).then(function () { $("jName").value = ""; });
+    closeOnboard(); render();
+  });
+  $("pickList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pick]"); if (!b) return;
+    me = b.dataset.pick; ls.set("comanda.me", me); closeOnboard(); render();
+  });
+  $("jLater").onclick = function () { browsing = true; closeOnboard(); render(); };
+
+  /* ---------- Folha de pedido ---------- */
+  var sheet = null;
+  function openSheet(itemId) {
+    if (!guestById(me)) { openOnboard(); return; }
+    var m = itemId ? S.menu.filter(function (x) { return x.id === itemId; })[0] : null;
+    sheet = { item: m, qty: 1, shares: {} }; sheet.shares[me] = true;
+    $("sCustom").hidden = !!m;
+    $("sHead").innerHTML = m
+      ? "<h2 id=\"sTitle\">" + esc(m.name) + "</h2><p class=\"muted num\">" + money(m.priceCents || 0) + " cada</p>"
+      : "<h2 id=\"sTitle\">Item fora do cardápio</h2><p class=\"muted\">Para algo que o garçom trouxe e não está na lista.</p>";
+    $("sName").value = ""; $("sPrice").value = ""; $("sFilter").value = "";
+    $("qVal").textContent = "1";
+    $("sheet").hidden = false;
+    renderChips();
+    if (!m) setTimeout(function () { $("sName").focus(); }, 50);
+  }
+  function closeSheet() { $("sheet").hidden = true; sheet = null; }
+  function sheetPrice() { return sheet.item ? (sheet.item.priceCents || 0) : parsePrice($("sPrice").value); }
+  function renderChips() {
+    if (!sheet) return;
+    var f = $("sFilter").value.trim().toLowerCase();
+    var list = S.guests.slice().sort(function (a, b) { return a.id === me ? -1 : b.id === me ? 1 : String(a.name).localeCompare(b.name, "pt-BR"); });
+    $("sFilter").hidden = list.length < 9;
+    $("sChips").innerHTML = list.filter(function (g) { return !f || g.name.toLowerCase().indexOf(f) >= 0 || sheet.shares[g.id]; }).map(function (g) {
+      return "<button type=\"button\" class=\"chip\" data-share=\"" + esc(g.id) + "\" aria-pressed=\"" + !!sheet.shares[g.id] + "\">" + esc(g.id === me ? g.name + " (eu)" : g.name) + "</button>";
+    }).join("");
+    var n = Object.keys(sheet.shares).filter(function (id) { return sheet.shares[id] && guestById(id); }).length;
+    var price = sheetPrice(), total = isNaN(price) ? NaN : price * sheet.qty;
+    $("sSum").textContent = !n ? "Escolha pelo menos uma pessoa." : isNaN(total) ? "Informe o preço." :
+      (n === 1 ? "Total " + money(total) + "." : "Total " + money(total) + ", dividido por " + n + ": cerca de " + money(Math.ceil(total / n)) + " para cada.");
+    $("sOk").disabled = !n || isNaN(total) || (!sheet.item && !$("sName").value.trim());
+  }
+  $("menuList").addEventListener("click", function (e) { var b = e.target.closest("[data-item]"); if (b) openSheet(b.dataset.item); });
+  $("customBtn").onclick = function () { openSheet(null); };
+  $("qMinus").onclick = function () { if (sheet.qty > 1) sheet.qty--; $("qVal").textContent = sheet.qty; renderChips(); };
+  $("qPlus").onclick = function () { if (sheet.qty < 50) sheet.qty++; $("qVal").textContent = sheet.qty; renderChips(); };
+  $("sChips").addEventListener("click", function (e) { var b = e.target.closest("[data-share]"); if (!b) return; var id = b.dataset.share; sheet.shares[id] = !sheet.shares[id]; renderChips(); });
+  $("sAll").onclick = function () { S.guests.forEach(function (g) { if (!g.honoree || !S.config.honoreesShared) sheet.shares[g.id] = true; }); renderChips(); };
+  $("sOnlyMe").onclick = function () { sheet.shares = {}; sheet.shares[me] = true; renderChips(); };
+  $("sFilter").addEventListener("input", renderChips);
+  $("sName").addEventListener("input", renderChips);
+  $("sPrice").addEventListener("input", renderChips);
+  $("sCancel").onclick = closeSheet;
+  $("sheet").addEventListener("click", function (e) { if (e.target === $("sheet")) closeSheet(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+  $("sOk").onclick = function () {
+    var shares = Object.keys(sheet.shares).filter(function (id) { return sheet.shares[id] && guestById(id); });
+    var price = sheetPrice();
+    var name = sheet.item ? sheet.item.name : $("sName").value.trim().slice(0, 60);
+    if (!shares.length || isNaN(price) || !name) return;
+    var o = { itemId: sheet.item ? sheet.item.id : null, name: name, priceCents: price, qty: sheet.qty, shares: shares, by: me, at: Date.now() };
+    write(store.put("orders", "o" + uid(), o));
+    closeSheet();
+    flash(name + " registrado.");
+  };
+  function flash(msg) { notice(esc(msg) + " Veja em <b>Minha conta</b>."); clearTimeout(flash.t); flash.t = setTimeout(function () { notice(""); }, 3500); }
+
+  /* ---------- Ações nas contas ---------- */
+  document.addEventListener("click", function (e) {
+    var b;
+    if ((b = e.target.closest("[data-join]"))) { browsing = false; openOnboard(); return; }
+    if ((b = e.target.closest("[data-del]"))) {
+      var id = b.dataset.del;
+      if (pendingDel !== "o:" + id) { pendingDel = "o:" + id; b.textContent = "Confirmar"; return; }
+      pendingDel = null; write(store.del("orders", id)); return;
+    }
+    if ((b = e.target.closest("[data-paid]"))) { var g = guestById(b.dataset.paid); if (g) write(store.put("guests", g.id, Object.assign({}, g, { paid: !g.paid }))); return; }
+    if ((b = e.target.closest("[data-hon]"))) { var g2 = guestById(b.dataset.hon); if (g2) write(store.put("guests", g2.id, Object.assign({}, g2, { honoree: !g2.honoree }))); return; }
+    if ((b = e.target.closest("[data-rmguest]"))) {
+      var gid = b.dataset.rmguest;
+      if (pendingDel !== "g:" + gid) { pendingDel = "g:" + gid; b.textContent = "Confirmar"; return; }
+      pendingDel = null; write(store.del("guests", gid)); return;
+    }
+    if ((b = e.target.closest("[data-edit]"))) {
+      var m = S.menu.filter(function (x) { return x.id === b.dataset.edit; })[0]; if (!m) return;
+      editing = m.id; $("iName").value = m.name; $("iCat").value = m.cat || ""; $("iPrice").value = ((m.priceCents || 0) / 100).toFixed(2).replace(".", ",");
+      $("fItemTitle").textContent = "Editar item"; $("iSave").textContent = "Salvar"; $("iCancel").hidden = false; $("iName").focus(); return;
+    }
+    if ((b = e.target.closest("[data-rmitem]"))) {
+      var mid = b.dataset.rmitem;
+      if (pendingDel !== "m:" + mid) { pendingDel = "m:" + mid; renderAdmin(); return; }
+      pendingDel = null; write(store.del("menu", mid)); return;
+    }
+    if ((b = e.target.closest("#clearMenu"))) {
+      if (pendingDel !== "menu") { pendingDel = "menu"; renderAdmin(); return; }
+      pendingDel = null;
+      S.menu.reduce(function (p, m) { return p.then(function () { return store.del("menu", m.id); }); }, Promise.resolve()).catch(failWrite);
+      return;
+    }
+    if (pendingDel && !e.target.closest("button")) { pendingDel = null; }
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.id === "paidMe") { var g = guestById(me); if (g) write(store.put("guests", g.id, Object.assign({}, g, { paid: e.target.checked }))); }
+  });
+
+  /* ---------- Cardápio ---------- */
+  function resetItemForm() { editing = null; $("fItem").reset(); $("fItemTitle").textContent = "Adicionar item"; $("iSave").textContent = "Adicionar"; $("iCancel").hidden = true; }
+  $("iCancel").onclick = resetItemForm;
+  $("fItem").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var price = parsePrice($("iPrice").value), name = $("iName").value.trim().slice(0, 60);
+    if (!name || isNaN(price)) { $("iPrice").focus(); return; }
+    var cat = $("iCat").value.trim().slice(0, 40) || "Outros";
+    var prev = editing ? S.menu.filter(function (x) { return x.id === editing; })[0] : null;
+    var pos = prev ? prev.pos : S.menu.reduce(function (mx, m) { return Math.max(mx, m.pos || 0); }, 0) + 1;
+    write(store.put("menu", editing || "m" + uid(), { name: name, cat: cat, priceCents: price, pos: pos }));
+    var keepCat = cat; resetItemForm(); $("iCat").value = keepCat; $("iName").focus();
+  });
+  $("fImport").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var cat = "Outros", items = [], skipped = 0;
+    var re = /^(.*?)[\s\-–—:.…|]*(?:R\$\s*)?(\d{1,3}(?:\.\d{3})+,\d{2}|\d+(?:[.,]\d{1,2})?)\s*$/i;
+    $("impText").value.split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim(); if (!line) return;
+      var m = line.match(re);
+      if (m && m[1].trim()) items.push({ name: m[1].trim().slice(0, 60), cat: cat, priceCents: parsePrice(m[2]) });
+      else if (!/\d/.test(line) || line.length < 30) cat = line.replace(/[:\-–—]+$/, "").trim().slice(0, 40) || cat;
+      else skipped++;
+    });
+    if (!items.length) { $("impMsg").textContent = "Não achei preços. Coloque o preço no fim de cada linha."; return; }
+    var pos = S.menu.reduce(function (mx, m) { return Math.max(mx, m.pos || 0); }, 0);
+    items.reduce(function (p, it) { pos++; var d = Object.assign({ pos: pos }, it); return p.then(function () { return store.put("menu", "m" + uid(), d); }); }, Promise.resolve())
+      .then(function () { $("impMsg").textContent = items.length + " itens adicionados" + (skipped ? ", " + skipped + " linhas ignoradas." : "."); $("impText").value = ""; })
+      .catch(failWrite);
+  });
+  $("fCfg").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var r = Number(String($("cRate").value).replace(",", "."));
+    var cfg = { eventName: $("cName").value.trim().slice(0, 80), rate: isFinite(r) && r >= 0 && r <= 30 ? r : 10, honoreesShared: $("cHon").checked };
+    write(store.put("config", "main", cfg)).then(function () { $("cfgMsg").textContent = "Salvo."; setTimeout(function () { $("cfgMsg").textContent = ""; }, 2500); });
+  });
+
+  /* ---------- Abas e visual ---------- */
+  document.querySelector(".tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-tab]"); if (!b) return;
+    tab = b.dataset.tab; pendingDel = null;
+    try { history.replaceState(null, "", "#" + tab); } catch (err) { location.hash = tab; }
+    render(); window.scrollTo(0, 0);
+  });
+  window.addEventListener("hashchange", function () { var t = location.hash.replace("#", ""); if (["pedir", "conta", "mesa", "cardapio"].indexOf(t) >= 0) { tab = t; render(); } });
+
+  /* ---------- Início ---------- */
+  var EXAMPLE = [
+    ["Bebidas", "Suco natural (exemplo)", 1400], ["Bebidas", "Refrigerante lata (exemplo)", 800], ["Bebidas", "Água com gás (exemplo)", 700], ["Bebidas", "Mocktail de maracujá (exemplo)", 2200],
+    ["Petiscos", "Porção de pão de queijo (exemplo)", 3200], ["Petiscos", "Bolinho de bacalhau, 8 un. (exemplo)", 5400],
+    ["Pratos", "Risoto de cogumelos (exemplo)", 6890], ["Pratos", "Parmegiana para dois (exemplo)", 11900],
+    ["Sobremesas", "Pudim (exemplo)", 1900], ["Sobremesas", "Petit gâteau (exemplo)", 2600]
+  ];
+  function start(s) {
+    store = s;
+    if (!store.shared) notice("<strong>Modo demonstração.</strong> Os pedidos ficam só neste aparelho. No link publicado, todo mundo vê a mesma comanda.");
+    var timer = setTimeout(function () { if (!S.loaded.menu || !S.loaded.guests) notice("<strong>Ainda não consegui carregar a comanda.</strong> Pode ser a internet. Continuo tentando sozinho."); }, 10000);
+    ["menu", "guests", "orders", "config"].forEach(function (coll) {
+      store.watch(coll, function (list, meta) {
+        if (coll === "config") S.config = (list.filter(function (d) { return d.id === "main"; })[0]) || {};
+        else S[coll] = list;
+        S.loaded[coll] = true;
+        if (S.loaded.menu && S.loaded.guests && S.loaded.orders && S.loaded.config) { clearTimeout(timer); if (store.shared && $("notice").textContent.indexOf("Ainda não") === 0) notice(""); }
+        render();
+      }, function (err) {
+        clearTimeout(timer);
+        if (err && err.code === "revoked") notice("<strong>A comanda ficou indisponível nesta tela.</strong>");
+        else notice("<strong>Perdi a conexão com a comanda.</strong> Recarregue a página para tentar de novo.");
+      });
+    });
+  }
+  render();
+  /* Firebase: cole aqui a configuração do seu projeto para hospedar fora do Claude. Vazio = usa o banco do Claude ou o modo demonstração. */
+  var FIREBASE_CONFIG = null;
+  function loadScript(src) { return new Promise(function (ok, bad) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+  var c = window.claude;
+  if (FIREBASE_CONFIG) {
+    var base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    loadScript(base + "firebase-app-compat.js").then(function () { return loadScript(base + "firebase-firestore-compat.js"); }).then(function () {
+      window.firebase.initializeApp(FIREBASE_CONFIG);
+      start(dbStore(window.firebase.firestore()));
+    }, function () { notice("<strong>Não consegui carregar a comanda.</strong> Confira a internet e recarregue a página."); });
+  } else if (c && typeof c.use === "function") {
+    c.use("db").then(function (db) {
+      if (db) start(dbStore(db)); else { var l = localStore(); l.seedIfEmpty(EXAMPLE); start(l); }
+    }, function () { var l = localStore(); l.seedIfEmpty(EXAMPLE); start(l); });
+  } else { var l = localStore(); l.seedIfEmpty(EXAMPLE); start(l); }
+})();
+</script>
+
+</body></html>
